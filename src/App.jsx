@@ -30,9 +30,8 @@ function ScoreBar({ label, value, color }) {
 
 function Pill({ text, type }) {
   return (
-    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium mr-2 mb-2 shadow-sm backdrop-blur-md transition-transform hover:scale-105 cursor-default ${
-      type === "red" ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-    }`}>
+    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium mr-2 mb-2 shadow-sm backdrop-blur-md transition-transform hover:scale-105 cursor-default ${type === "red" ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+      }`}>
       {text}
     </span>
   );
@@ -40,17 +39,17 @@ function Pill({ text, type }) {
 
 function HighlightedText({ text, suspiciousWords = [], positiveIndicators = [] }) {
   const truncated = text.length > 800 ? text.slice(0, 800) + "…" : text;
-  
+
   // Basic highlighting logic
   let highlighted = truncated;
   suspiciousWords.forEach(word => {
-    if(!word) return;
+    if (!word) return;
     const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
     highlighted = highlighted.replace(regex, `<mark class="bg-rose-500/20 text-rose-300 rounded px-1 border-b border-rose-500/30 font-medium">$1</mark>`);
   });
-  
+
   positiveIndicators.forEach(word => {
-    if(!word) return;
+    if (!word) return;
     const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
     highlighted = highlighted.replace(regex, `<mark class="bg-emerald-500/20 text-emerald-300 rounded px-1 border-b border-emerald-500/30 font-medium">$1</mark>`);
   });
@@ -61,7 +60,7 @@ function HighlightedText({ text, suspiciousWords = [], positiveIndicators = [] }
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
         Text Analysis
       </div>
-      <div 
+      <div
         className="bg-slate-900/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-5 text-sm text-slate-300 leading-relaxed shadow-inner"
         dangerouslySetInnerHTML={{ __html: highlighted }}
       />
@@ -79,7 +78,7 @@ function ResultCard({ result, originalText, showHighlight }) {
     <div className="animate-fade-in mt-8">
       <div className={`relative overflow-hidden rounded-2xl border ${cfg.border} bg-slate-900/40 backdrop-blur-xl p-6 mb-6 ${cfg.glow}`}>
         <div className={`absolute top-0 left-0 w-full h-1 ${cfg.dot} opacity-70`} />
-        
+
         <div className="flex items-center justify-between mb-6">
           <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold tracking-wider border ${cfg.border} ${cfg.bg} ${cfg.color}`}>
             <span className={`w-2 h-2 rounded-full ${cfg.dot} animate-pulse`} />
@@ -96,10 +95,10 @@ function ResultCard({ result, originalText, showHighlight }) {
             </div>
           </div>
         </div>
-        
+
         <ScoreBar label="Authenticity Score" value={result.realScore} color="text-emerald-400" />
         <ScoreBar label="Deception Score" value={result.fakeScore} color="text-rose-500" />
-        
+
         {result.scoreReasoning && (
           <div className="mt-4 bg-slate-950/40 rounded-lg p-3 border border-slate-700/50">
             <div className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1.5">
@@ -181,13 +180,13 @@ async function analyzeContent(content, currentModelIndex = 0) {
     "gemini-flash-latest",
     "gemini-pro-latest"
   ];
-  
+
   if (currentModelIndex >= models.length) {
     throw new Error("API error: 503. All backend models are currently overwhelmed. Please try again in a few minutes.");
   }
 
   const model = models[currentModelIndex];
-  
+
   const prompt = `You are a misinformation detection expert. Analyze the following article/text and return ONLY a valid JSON object with no markdown, no code fences, no extra text. The JSON must have exactly these fields:
 - verdict: "REAL", "FAKE", or "UNCERTAIN"
 - realScore: integer 0-100 (probability this is real)
@@ -230,7 +229,7 @@ Return ONLY the JSON object.`;
       }
       throw new Error(`API error: ${response.status}. ${response.statusText || 'Service might be temporarily unavailable. Please try again.'}`);
     }
-    
+
     const data = await response.json();
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const clean = raw.replace(/```json|```/g, "").trim();
@@ -349,16 +348,15 @@ export default function FakeNewsDetector() {
 
       {/* Main Content */}
       <main className="max-w-3xl mx-auto px-5 pt-8 pb-20">
-        
+
         {/* Navigation Tabs */}
         <div className="flex p-1.5 bg-slate-900/50 backdrop-blur-md border border-slate-700/50 rounded-2xl mb-8 shadow-inner">
           {[["check", "Analyze Content"], ["history", `Scan History (${history.length})`]].map(([key, label]) => (
             <button
               key={key}
               onClick={() => { setTab(key); setSelectedHistory(null); }}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
-                tab === key ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
-              }`}
+              className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${tab === key ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                }`}
             >
               {label}
             </button>
@@ -374,14 +372,13 @@ export default function FakeNewsDetector() {
                 <button
                   key={mode}
                   onClick={() => setInputMode(mode)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 flex items-center gap-2 ${
-                    inputMode === mode 
-                      ? "bg-slate-800 text-indigo-300 border border-indigo-500/30 shadow-[0_0_10px_rgba(99,102,241,0.1)]" 
-                      : "bg-transparent text-slate-500 hover:text-slate-300 border border-slate-800"
-                  }`}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 flex items-center gap-2 ${inputMode === mode
+                    ? "bg-slate-800 text-indigo-300 border border-indigo-500/30 shadow-[0_0_10px_rgba(99,102,241,0.1)]"
+                    : "bg-transparent text-slate-500 hover:text-slate-300 border border-slate-800"
+                    }`}
                 >
-                  {mode === "text" ? 
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> : 
+                  {mode === "text" ?
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> :
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
                   }
                   {label}
@@ -414,7 +411,7 @@ export default function FakeNewsDetector() {
                     />
                   </div>
                 )}
-                
+
                 <div className="bg-slate-950/50 px-4 py-3 border-t border-slate-800 flex justify-between items-center">
                   <div className="text-xs text-slate-500 flex items-center gap-1.5">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
